@@ -105,10 +105,10 @@ def ds_portrait(gap):
         b=u(x,y,60,60);g=16;s.add(k,shape_mask(sz,grow(b,-2,-2,-2,-2),'circle'),b,grow(b,g,g,g,g),'radial')
     b=(75,hb+2,430,Y(1632));s.add('l',shape_mask(sz,b,'rect'),b,(0,hb,450,Y(1660)))
     b=(650,hb+2,1005,Y(1632));s.add('r',shape_mask(sz,b,'rect'),b,(630,hb,1080,Y(1660)))
-    for k,x,h in(('menu_toggle',25,(0,330)),('start',174,(360,650)),('select',369,(800,1080))):
+    for k,x,h in(('menu_toggle',25,(0,250)),('start',174,(430,700)),('select',369,(760,1080))):
         b=u(x,844,20,20);s.add(k,shape_mask(sz,b,'circle'),b,(h[0],b[1]-25,h[1],LONG))
     ds_extra(s,im,'r3',540,(hb+Y(1632))//2+2,(462,hb+4,618,Y(1660)))
-    y=Y(854*K);ds_extra(s,im,'toggle_fast_forward',726,y,(655,y-50,795,LONG))
+    y=Y(854*K);ds_extra(s,im,'toggle_fast_forward',345,y,(255,y-50,425,LONG))
     return s
 def ds_landscape():
     s=Skin(LONG,1080);sz=(LONG,1080);hx=int((.5-1024/MIN_L)*LONG);im=pinkbody(LONG,1080)
@@ -130,12 +130,12 @@ def ds_landscape():
         X,Y=ux*K,uy*K;stamp(im,pa,pref,(X-96,Y-96,X+96,Y+96) if key!='a' else (X-96,Y-96,X+96,Y+96),cx+dx,926+dy,sc,10,'circle')
         b=(cx+dx-r,926+dy-r,cx+dx+r,926+dy+r);g=14
         s.add(key,shape_mask(sz,grow(b,-1,-1,-1,-1),'circle'),b,grow(b,g,min(g,b[1]-773),g,g),'radial')
-    for key,(x0,x1),bx,cx in(('menu_toggle',(45,250),25,560),('start',(434,650),174,860),('select',(800,1040),369,1650)):
+    for key,(x0,x1),bx,cx in(('menu_toggle',(45,250),25,560),('start',(434,650),174,1060),('select',(800,1040),369,1650)):
         stamp(im,pa,pref,(x0,2180,x1,2280),cx,926,1.15);q=1.15
         X0=cx-(x1-x0)*q/2+(bx*K-x0)*q;Y0=926-50*q+(844*K*2339/(896*K)-2180)*q;b=(X0,Y0,X0+20*K*q,Y0+20*K*q)
         s.add(key,shape_mask(sz,b,'circle'),b,(cx-148,800,cx+148,1080))
-    ds_extra(s,im,'toggle_fast_forward',1130,926,(1020,800,1250,1080),1.15)
-    ds_extra(s,im,'r3',1360,926,(1255,800,1490,1080),1.15)
+    ds_extra(s,im,'toggle_fast_forward',806,926,(712,800,908,1080),1.15)
+    ds_extra(s,im,'r3',1360,926,(1215,800,1490,1080),1.15)
     s.img=im;return s
 # ---------- GBA art ----------
 GP=A(rend(G+'iphone_edgetoedge_portrait.pdf',1080));Q=1080/320
