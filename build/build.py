@@ -48,6 +48,8 @@ def stamp(dst,art,ref,src,cx,cy,sc,fe=14,kind=None):
     p=np.stack([np.asarray(Image.fromarray(p[...,c].astype('f4')).resize((w,h),Image.LANCZOS)) for c in range(3)],-1)
     a=np.minimum.outer(np.minimum(np.arange(h),np.arange(h)[::-1]),np.minimum(np.arange(w),np.arange(w)[::-1]))
     a=np.clip(a/fe,0,1)
+    if kind=='small':
+        yy,xx=np.mgrid[:h,:w];a=np.clip((39-np.hypot(xx-w/2,yy-h/2)/sc)/7,0,1)
     if kind=='circle':
         yy,xx=np.mgrid[:h,:w];a=np.clip((95-np.hypot(xx-w/2,yy-h/2)/sc)/12,0,1)
     if kind=='cross':
@@ -58,28 +60,31 @@ def stamp(dst,art,ref,src,cx,cy,sc,fe=14,kind=None):
     t=dst[Y+ys:Y+ye,X+xs:X+xe];q=p[ys:ye,xs:xe];b=a[ys:ye,xs:xe]
     t[:]=np.clip(t*(1-b)+t*q*b,0,255)
 pref=lambda a,b:rows[a:b][:,None,:]
-def pill(s,im,key,cx,cy,hit):
-    """small extra buttons, drawn here (not Delta art).
-    r3 = next screen layout in melonDS DS (stacked / side by side), toggle_fast_forward = RetroArch hotkey"""
-    cx,cy=round(cx),round(cy);b=(cx-46,cy-26,cx+46,cy+26);f=4;ic=Image.new('L',(92*f,52*f),0);d=ImageDraw.Draw(ic)
-    q=lambda *v:[t*f for t in v]
-    d.rounded_rectangle(q(1,1,91,51),24*f,outline=130,width=2*f)
+def icon(im,key,cx,cy,col,h=24,al=.9):
+    """symbols for the two extra buttons (drawn here, not Delta art)"""
+    f=8;W=64;ic=Image.new('L',(W*f,40*f),0);d=ImageDraw.Draw(ic);q=lambda *v:[t*f for t in v];o=20-h/2
     if key=='r3':
-        for x in(q(20,11,36,24),q(20,28,36,41),q(48,18,60,34),q(63,18,75,34)):d.rectangle(x,outline=255,width=int(2.5*f))
+        for x in(q(4,o,22,19),q(4,21,22,40-o),q(32,13,45,27),q(47,13,60,27)):d.rectangle(x,outline=255,width=int(2.6*f))
     else:
-        for x in(27,46):d.polygon(q(x,14,x,38,x+19,26),fill=255)
-    t=np.asarray(ic.resize((92,52),Image.LANCZOS))[...,None]/255.;z=im[b[1]:b[3],b[0]:b[2]];z[:]=z*(1-t)+t*np.array([255,255,255.])
-    m=Image.new('L',(s.w,s.h),0);ImageDraw.Draw(m).rounded_rectangle(b,24,fill=255)
-    s.add(key,m.filter(ImageFilter.GaussianBlur(1.2)),b,hit,mod=1.0)
+        for x in(11,31):d.polygon(q(x,o,x,40-o,x+20,20),fill=255)
+    t=np.asarray(ic.resize((W,40),Image.LANCZOS))[...,None]/255.*al;x,y=round(cx-W/2),round(cy-20)
+    z=im[y:y+40,x:x+W];z[:]=z*(1-t)+t*col
+def ds_extra(s,im,key,cx,cy,hit,sc=1.):
+    """same round button as START, with a symbol where the label goes"""
+    x=cx-34*sc;stamp(im,pa,pref,(440,2188,520,2268),x,cy,sc,1,'small');icon(im,key,cx+28*sc,cy,255.)
+    r=20*K/2*sc;b=(x-r,cy-r,x+r,cy+r);s.add(key,shape_mask((s.w,s.h),b,'circle'),b,hit)
+def gba_extra(s,im,key,cx,cy,r,ly,black,hit):
+    gplace(s,im,key,'start_select',(cx-r,cy-r,cx+r,cy+r),black,hit);icon(im,key,cx,ly,205. if black else 0.,22,1.)
+CUTS=[(1665,18),(2172,24)]   # (first row, count): empty shell between the shoulders / d-pad and d-pad / start
 def ds_portrait(gap):
     s=Skin(1080,LONG);game=1536+(64 if gap else 0);hb=int(np.ceil(game/MIN_P*LONG))
     im=np.zeros((LONG,1080,3))
     src=pa[1539:2339].copy()
     # drop empty shell rows (between d-pad and start) to win space
-    cuts=[(2138,45)]
+    cuts=CUTS if gap else []
     ymap=np.arange(1539,2339)
     for y,n in cuts:
-        i=y-1539;f=20
+        i=int(np.searchsorted(ymap,y));f=4
         for j in range(f): src[i-f+j]=src[i-f+j]*(1-j/f)+src[i-f+j+n]*(j/f)
         src=np.delete(src,range(i,i+n),0);ymap=np.delete(ymap,range(i,i+n))
     H=LONG-hb;src=src[:H];im[hb:hb+len(src)]=src
@@ -102,8 +107,8 @@ def ds_portrait(gap):
     b=(650,hb+2,1005,Y(1632));s.add('r',shape_mask(sz,b,'rect'),b,(630,hb,1080,Y(1660)))
     for k,x,h in(('menu_toggle',25,(0,330)),('start',174,(360,650)),('select',369,(800,1080))):
         b=u(x,844,20,20);s.add(k,shape_mask(sz,b,'circle'),b,(h[0],b[1]-25,h[1],LONG))
-    pill(s,im,'r3',540,(hb+Y(1632))//2+2,(462,hb+4,618,Y(1660)))
-    y=Y(854*K);pill(s,im,'toggle_fast_forward',724,y,(655,y-50,795,LONG))
+    ds_extra(s,im,'r3',540,(hb+Y(1632))//2+2,(462,hb+4,618,Y(1660)))
+    y=Y(854*K);ds_extra(s,im,'toggle_fast_forward',726,y,(655,y-50,795,LONG))
     return s
 def ds_landscape():
     s=Skin(LONG,1080);sz=(LONG,1080);hx=int((.5-1024/MIN_L)*LONG);im=pinkbody(LONG,1080)
@@ -129,8 +134,8 @@ def ds_landscape():
         stamp(im,pa,pref,(x0,2180,x1,2280),cx,926,1.15);q=1.15
         X0=cx-(x1-x0)*q/2+(bx*K-x0)*q;Y0=926-50*q+(844*K*2339/(896*K)-2180)*q;b=(X0,Y0,X0+20*K*q,Y0+20*K*q)
         s.add(key,shape_mask(sz,b,'circle'),b,(cx-148,800,cx+148,1080))
-    pill(s,im,'toggle_fast_forward',1130,926,(1020,800,1250,1080))
-    pill(s,im,'r3',1370,926,(1255,800,1490,1080))
+    ds_extra(s,im,'toggle_fast_forward',1130,926,(1020,800,1250,1080),1.15)
+    ds_extra(s,im,'r3',1360,926,(1255,800,1490,1080),1.15)
     s.img=im;return s
 # ---------- GBA art ----------
 GP=A(rend(G+'iphone_edgetoedge_portrait.pdf',1080));Q=1080/320
@@ -172,7 +177,7 @@ def gba_portrait(black):
     b=u(212.5,2,107.5,30);gplace(s,im,'r','r',b,black,(650,y0,1080,b[3]+40),shadow=False)
     for k,n,x,h in(('start','start_select',181,(545,760)),('select','start_select',125,(360,540)),('menu_toggle','menu',17,(0,190))):
         b=u(x,215,17,17);gplace(s,im,k,n,b,black,(h[0],b[1]-20,h[1],LONG),shadow=False)
-    y=y0+223.5*Q;pill(s,im,'toggle_fast_forward',265,y,(200,y-50,350,LONG))
+    y=y0+223.5*Q;gba_extra(s,im,'toggle_fast_forward',268,y,17*Q/2,y0+825,black,(200,y-50,350,LONG))
     s.img=im;return s
 def gba_landscape(black):
     s=Skin(LONG,1080);px=int((.5-720/MIN_L)*LONG);im=np.zeros((1080,LONG,3))
@@ -194,7 +199,7 @@ def gba_landscape(black):
         b=(x-32,900-32,x+32,900+32);gplace(s,im,k,n,b,black,(hh[0],840,hh[1],1080))
         t=label(l0,800,l1,850)[...,None];X=round(x-(l1-l0)/2)
         ys,xs=np.where(t[...,0]>.4);X=round(x-(xs.min()+xs.max())/2);r=im[952:1002,X:X+l1-l0];r[:]=r*(1-t)+(205 if black else 0)*t
-    pill(s,im,'toggle_fast_forward',310,900,(220,840,px,1080))
+    gba_extra(s,im,'toggle_fast_forward',310,900,32,977,black,(220,840,px,1080))
     s.img=im;return s
 def dsblack(a):
     L=a@np.array([.3,.59,.11])/255;mn=a.min(-1)/255;sat=(a.max(-1)-a.min(-1))/255

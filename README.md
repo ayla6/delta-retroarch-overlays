@@ -56,7 +56,7 @@ libretro or Nintendo.
 ### Changes from the originals (December 2026)
 
 Converted from PDF to PNG, rearranged to fit integer-scaled games on this screen, new
-landscape layouts, black recolours, fast-forward and screen layout buttons (not Delta art), pressed-button states, and RetroArch `.cfg` files.
+landscape layouts, black recolours, fast-forward and screen layout buttons (Delta's button art with new symbols), pressed-button states, and RetroArch `.cfg` files.
 `build/build.py` generates everything from the original files.
 
 ## License
