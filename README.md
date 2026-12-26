@@ -30,6 +30,16 @@ On-Screen Overlay > Overlay Preset.
 - **GBA upright (optional):** Viewport Anchor Bias Y (Portrait) around 0.25 centres the game.
   Keep it at 0 for DS.
 
+### Rotating with DS games
+
+The skin rotates by itself, but RetroArch doesn't tell the core about it. In the melonDS DS
+core options set # of Screen Layouts = 2, Layout #1 = Top/Bottom, Layout #2 = Left/Right.
+Then tap the small screens button (between L and R upright, bottom row sideways) after
+rotating. It sends R3, which is "Next Screen Layout" in **melonDS DS**; the older melonDS core
+uses a different button.
+
+The ▶▶ button toggles fast-forward.
+
 Expected scales: DS 4x both ways, GBA 4x upright and 6x sideways.
 
 ## Credits
@@ -46,7 +56,7 @@ libretro or Nintendo.
 ### Changes from the originals (December 2026)
 
 Converted from PDF to PNG, rearranged to fit integer-scaled games on this screen, new
-landscape layouts, black recolours, pressed-button states, and RetroArch `.cfg` files.
+landscape layouts, black recolours, fast-forward and screen layout buttons (not Delta art), pressed-button states, and RetroArch `.cfg` files.
 `build/build.py` generates everything from the original files.
 
 ## License
